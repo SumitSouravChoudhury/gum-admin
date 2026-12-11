@@ -5,7 +5,7 @@ import {
   type UseMutationOptions,
 } from '@tanstack/react-query'
 
-// Call with mutate({ id, data }), e.g. usePut(updatePost).
+// Call with mutate({ id, data }), e.g. usePut(updateUser).
 export function usePut<TData, TVariables>(
   mutationFn: MutationFunction<TData, TVariables>,
   options: Omit<UseMutationOptions<TData, DefaultError, TVariables>, 'mutationFn'> = {},

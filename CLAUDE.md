@@ -11,7 +11,14 @@ Read this file before writing or changing code, and follow it.
 - `npm run lint`: oxlint (this project uses oxlint, not ESLint)
 - `npm run format` / `npm run format:check`: Prettier
 
-Before saying a task is done, run `npm run typecheck`, `npm run lint` and `npm run build`. Fix failures; never skip them or use `--no-verify`.
+Before saying a task is done, run `npm run typecheck`, `npm run lint` and `npm run build`. Fix failures; never skip them or use `--no-verify`. The build output must contain no warnings (for example the "chunks are larger than 500 kB" one); treat a warning as a failure and fix its cause. Then update this file if anything it describes changed (see "Keep this file up to date").
+
+## Keep this file up to date
+
+- This file must always match the project. Update `CLAUDE.md` in the same change whenever you add, remove or rename a file, folder, route, hook, script, dependency or env var, or change a convention.
+- When the user gives a new rule or preference about how code should be written, add it to the right section here before finishing the task.
+- Before finishing any task, check that the Folder structure section matches `src/` and that no rule here describes something that no longer exists. Fix stale text instead of working around it.
+- Edit the existing section for a topic; don't append duplicates. Keep rules short and specific, and run `npm run format` afterwards.
 
 ## Language
 
@@ -20,31 +27,45 @@ Before saying a task is done, run `npm run typecheck`, `npm run lint` and `npm r
 - Shared types live in `src/types/` and are exported from `src/types/index.ts`. Use `import type` for type-only imports.
 - Prefer `interface` for object shapes, `type` for unions and utilities.
 
+## No deprecated APIs
+
+- Never use deprecated functions, methods, options, components, types, props, packages or patterns, in any library or in the platform. If the editor shows a strikethrough or a `ts(6387)` hint, or the type definition has `@deprecated`, it is not allowed.
+- `tsc`, oxlint and the build do NOT fail on deprecations (TypeScript reports them only as editor hints), so passing checks proves nothing. Check yourself: before using a library API, read its type definitions in `node_modules` (`grep -n "@deprecated"` near the signature) or its docs for the INSTALLED version. Don't rely on memory; APIs change between versions.
+- Use the documented replacement. Known examples here: `queryClient.query(options).catch(noop)` instead of `queryClient.prefetchQuery`; `.overrideTypes<T>()` instead of Supabase `.returns<T>()`; `react-router` instead of `react-router-dom`.
+- Don't install a package that npm reports as deprecated, and don't keep one that becomes deprecated; pick the maintained alternative (and ask first, per the dependency rule).
+- When touching a file, fix deprecated usage you notice in the lines you change. Mention other occurrences instead of silently rewriting unrelated code.
+- If a deprecated API is truly unavoidable (no replacement exists), add a comment saying why and what replaces it later, and tell the user.
+
 ## Folder structure
 
 ```
 src/
-  api/         api.ts (unwrap helper), endpoints.ts (all Supabase calls)
-  components/  shared UI (Layout, ProtectedRoute, ErrorFallback)
+  api/         api.ts (unwrap, unwrapPage, withSignal, escapeLike), endpoints.ts (all Supabase
+               calls), queryKeys.ts (query key factory)
+  constants/   static data, created when first needed; import files directly, no barrel
+  components/  shared UI (Layout, ProtectedRoute, ErrorFallback, PageLoader)
   hooks/       custom hooks (useGet, usePost, usePut, usePatch, useDelete, useDebounce, useSession)
   lib/         setup and utilities (supabase client, queryClient, handleError)
   pages/       one component per route
-  routes/      router definition
-  types/       shared TypeScript types
+  routes/      index.tsx (router), lazyPages.ts (React.lazy page chunks)
+  types/       shared TypeScript types (index.ts barrel)
 ```
 
 - One component per file, PascalCase file and component name. Hooks are `useXxx`, camelCase file name.
 - Pages go in `pages/` and are registered in `routes/index.tsx`. Don't put route logic in components.
+- Mock and dummy data (sample rows, placeholder lists, fake users, seed data) goes ONLY in `src/constants/`. Never put it in components, pages, hooks, `api/`, `lib/` or any other folder, and never inline it in JSX. Components import it from `src/constants/`.
+- Other static data (option lists, fixed values) also lives in `src/constants/`. One file per topic, `UPPER_SNAKE_CASE` export names, typed with a type from `src/types/`.
 - Don't create new top-level folders without asking.
 
 ## Data fetching (most important rules)
 
 - ALL server calls go through functions in `src/api/endpoints`. Components and hooks never call `supabase.from(...)` directly.
-- Every Supabase call MUST be wrapped in `unwrap<T>()` from `src/api/api`, stating the result type (e.g. `unwrap<Post[]>(...)`). Supabase returns `{ data, error }` and does not throw; without `unwrap` TanStack Query treats failures as success and the global error handler never runs.
+- No backend yet: when `VITE_SUPABASE_*` are missing (`isSupabaseConfigured` is false) the app runs in dev mode: auth is bypassed and the header shows a "No backend" badge, so screens can be built. There is no mock data layer (no fake API or in-memory store); don't add one without asking. When a screen needs sample data, put it in `src/constants/` and import it. Never throw or show a setup screen for missing env vars.
+- Every Supabase call MUST be wrapped in `unwrap<T>()` from `src/api/api`, stating the result type (e.g. `unwrap<Item[]>(...)`). Supabase returns `{ data, error }` and does not throw; without `unwrap` TanStack Query treats failures as success and the global error handler never runs.
 - Reads use `useGet(queryKey, fetcher)`. Writes use `usePost`, `usePut`, `usePatch`, `useDelete`. Do not call `fetch` or `useQuery` / `useMutation` directly in components.
 - Fetchers used as a `queryFn` accept `{ signal }` and call `.abortSignal(signal)` so requests cancel.
 - Mutation shapes: `usePost` takes the data; `usePut` / `usePatch` take `{ id, data }`; `useDelete` takes the `id`.
-- Query keys are arrays, most general first: `['posts']`, `['posts', id]`, `['posts', { filter }]`. Keep them consistent so invalidation works.
+- Query keys are arrays, most general first: `['users']`, `['users', id]`, `['users', { filter }]`. Keep them consistent so invalidation works.
 - After a mutation, invalidate the affected keys in `onSuccess` with `queryClient.invalidateQueries`.
 - Debounce search/filter input with `useDebounce` before it goes into a query key.
 - Never copy server data into `useState`. Server state belongs to TanStack Query; `useState` is for UI state only.
@@ -82,6 +103,9 @@ src/
 - Tailwind utility classes only. No inline `style`, no new CSS files; `src/index.css` only imports Tailwind.
 - Tailwind v4: there is no `tailwind.config.js`. Customize with `@theme` in CSS if needed.
 - Mobile first: base classes for small screens, `sm:` / `md:` / `lg:` for larger.
+- Lay out and align with `flex` or `grid`: `flex` for one-dimensional rows and columns, `grid` for two-dimensional layouts, card grids and equal columns. Use `items-*`, `justify-*`, `place-items-*` and `gap-*` to align and space.
+- Never center with margin: no `mx-auto`, `my-auto`, `m-auto`, and no `ml-auto` / `mr-auto` to push items apart. Center with the parent (`flex justify-center`, `grid place-items-center`) and put the width limit on the child (`w-full max-w-2xl`). Push items apart with `justify-between` or `gap`.
+- Space siblings with `gap-*` on the flex/grid parent instead of margins on the children. Reserve margins for one-off adjustments that flex/grid can't express.
 - Use semantic elements (`button`, `main`, `nav`, `form`, `label`) and make controls keyboard accessible. Inputs need labels or `aria-label`. Don't use a `div` with `onClick` as a button.
 - Class order is handled by `prettier-plugin-tailwindcss`; don't sort by hand.
 
@@ -90,8 +114,8 @@ src/
 - Order imports in three groups, in this order: (1) external packages, (2) parent imports (`../`), (3) sibling imports (`./`). Side-effect and CSS imports (`import './index.css'`) go after packages. Within a group, sort alphabetically by module path.
 - Use relative imports only; there is no path alias yet. Don't add one without asking.
 - Omit file extensions on relative imports (`'./App'`, not `'./App.tsx'`). Only non-code files keep theirs (`'./index.css'`).
-- Type-only imports use `import type { Post } from '../types'`. When mixing values and types from one module, use inline `type`: `import { useQuery, type QueryKey } from '@tanstack/react-query'`.
-- Import shared types from the barrel `../types`, not from `../types/post`.
+- Type-only imports use `import type { Item } from '../types'`. When mixing values and types from one module, use inline `type`: `import { useQuery, type QueryKey } from '@tanstack/react-query'`.
+- Import shared types from the barrel `../types`, not from `../types/item`.
 - Barrel files (`index.ts` that re-export) are allowed only in `src/types/`. Don't add barrels elsewhere; import from the file directly.
 - Import from `react-router`, never `react-router-dom`.
 - No wildcard imports (`import * as x`), no default-import renaming that hides the original name, no `require()`.
@@ -112,6 +136,7 @@ src/
 - Set `staleTime` per query for data that rarely changes (dropdown options, settings). Leave live tables at the default.
 - Use targeted `invalidateQueries` (by `queryKeys`) after mutations, not a blanket invalidate. Use optimistic updates for quick actions like toggles and deletes.
 - Virtualize lists that render hundreds of rows (`@tanstack/react-virtual`; ask before adding it).
+- No chunk may exceed 500 kB. Vendor libraries are split into their own chunks in `vite.config.ts` (`build.rolldownOptions.output.codeSplitting.groups`: react, router, supabase, query). When you add a large dependency, add a group for it there. Never silence the warning by raising `chunkSizeWarningLimit`.
 - Don't add `useMemo` / `useCallback` without a measured reason. Check the bundle size impact before adding a dependency.
 - The only allowed `useEffect` for data is prefetching; everything else uses TanStack Query.
 

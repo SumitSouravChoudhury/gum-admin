@@ -3,8 +3,8 @@ import { createClient } from '@supabase/supabase-js'
 const url = import.meta.env.VITE_SUPABASE_URL
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
-if (!url || !anonKey) {
-  throw new Error('Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY. See .env.example')
-}
+export const isSupabaseConfigured = Boolean(url && anonKey)
 
-export const supabase = createClient(url, anonKey)
+// createClient throws on empty values, which would crash the app before React renders.
+// Placeholders keep import safe; the app runs in dev mode (auth bypassed) when unconfigured.
+export const supabase = createClient(url || 'http://localhost', anonKey || 'missing-anon-key')
