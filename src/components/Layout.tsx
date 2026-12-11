@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { Link, Outlet } from 'react-router'
-import { supabase } from '../lib/supabase'
+import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import PageLoader from './PageLoader'
 
 export default function Layout() {
@@ -10,12 +10,16 @@ export default function Layout() {
         <Link to="/" className="text-lg font-bold">
           Gum Admin
         </Link>
-        <button
-          onClick={() => supabase.auth.signOut()}
-          className="text-sm text-gray-600 hover:underline"
-        >
-          Sign out
-        </button>
+        {isSupabaseConfigured ? (
+          <button
+            onClick={() => supabase.auth.signOut()}
+            className="text-sm text-gray-600 hover:underline"
+          >
+            Sign out
+          </button>
+        ) : (
+          <span className="rounded bg-amber-100 px-2 py-1 text-xs text-amber-800">No backend</span>
+        )}
       </header>
       <Suspense fallback={<PageLoader />}>
         <Outlet />

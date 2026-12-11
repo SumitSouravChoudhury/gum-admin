@@ -1,10 +1,4 @@
-import type { PostListParams } from '../types'
-
 // One place for query keys so reads, prefetches and invalidation always match.
-export const queryKeys = {
-  posts: {
-    all: ['posts'] as const,
-    list: (params: PostListParams) => ['posts', 'list', params] as const,
-    detail: (id: number) => ['posts', id] as const,
-  },
-}
+// Add a group per resource, most general key first, e.g.
+//   users: { all: ['users'] as const, detail: (id: number) => ['users', id] as const },
+export const queryKeys = {}
