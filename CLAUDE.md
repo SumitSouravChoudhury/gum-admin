@@ -11,7 +11,7 @@ Read this file before writing or changing code, and follow it.
 - `npm run lint`: oxlint (this project uses oxlint, not ESLint)
 - `npm run format` / `npm run format:check`: Prettier
 
-Before saying a task is done, run `npm run typecheck`, `npm run lint` and `npm run build`. Fix failures; never skip them or use `--no-verify`. Then update this file if anything it describes changed (see "Keep this file up to date").
+Before saying a task is done, run `npm run typecheck`, `npm run lint` and `npm run build`. Fix failures; never skip them or use `--no-verify`. The build output must contain no warnings (for example the "chunks are larger than 500 kB" one); treat a warning as a failure and fix its cause. Then update this file if anything it describes changed (see "Keep this file up to date").
 
 ## Keep this file up to date
 
@@ -136,6 +136,7 @@ src/
 - Set `staleTime` per query for data that rarely changes (dropdown options, settings). Leave live tables at the default.
 - Use targeted `invalidateQueries` (by `queryKeys`) after mutations, not a blanket invalidate. Use optimistic updates for quick actions like toggles and deletes.
 - Virtualize lists that render hundreds of rows (`@tanstack/react-virtual`; ask before adding it).
+- No chunk may exceed 500 kB. Vendor libraries are split into their own chunks in `vite.config.ts` (`build.rolldownOptions.output.codeSplitting.groups`: react, router, supabase, query). When you add a large dependency, add a group for it there. Never silence the warning by raising `chunkSizeWarningLimit`.
 - Don't add `useMemo` / `useCallback` without a measured reason. Check the bundle size impact before adding a dependency.
 - The only allowed `useEffect` for data is prefetching; everything else uses TanStack Query.
 
