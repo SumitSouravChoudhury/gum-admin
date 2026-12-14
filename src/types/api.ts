@@ -1,4 +1,3 @@
-// Errors thrown by Supabase (PostgrestError, AuthError) and by our own code.
 export interface ApiError extends Error {
   status?: number
   code?: string

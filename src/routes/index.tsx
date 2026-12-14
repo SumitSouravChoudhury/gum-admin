@@ -1,9 +1,9 @@
 import { Suspense } from 'react'
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
+
 import Layout from '../components/Layout'
 import PageLoader from '../components/PageLoader'
 import ProtectedRoute from '../components/ProtectedRoute'
-import NotFound from '../pages/NotFound'
 import { Home, Login } from './lazyPages'
 
 export const router = createBrowserRouter([
@@ -24,5 +24,5 @@ export const router = createBrowserRouter([
       },
     ],
   },
-  { path: '*', element: <NotFound /> },
+  { path: '*', element: <Navigate to="/" replace /> },
 ])

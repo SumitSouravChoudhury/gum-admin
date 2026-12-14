@@ -1,16 +1,54 @@
-# React + Vite
+# Gum Admin
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Admin dashboard built with React, Vite, Tailwind CSS v4, TanStack Query, Supabase and React Router.
 
-Currently, two official plugins are available:
+## Getting started
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
 
-## React Compiler
+Set these in `.env`:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Variable                 | Description                    |
+| ------------------------ | ------------------------------ |
+| `VITE_SUPABASE_URL`      | Supabase project URL           |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon (public) API key |
 
-## Expanding the Oxlint configuration
+Without them the app runs in dev mode: auth is bypassed and the header shows a "No backend" badge.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Scripts
+
+| Command                | Description                      |
+| ---------------------- | -------------------------------- |
+| `npm run dev`          | Start the dev server             |
+| `npm run build`        | Production build                 |
+| `npm run preview`      | Preview the production build     |
+| `npm run typecheck`    | Type-check with `tsc --noEmit`   |
+| `npm run lint`         | Lint with oxlint                 |
+| `npm run format`       | Format with Prettier             |
+| `npm run format:check` | Check formatting without writing |
+
+`build` does not type-check, so run `typecheck` separately. A Husky pre-commit hook runs `lint-staged` and then `npm run build`.
+
+## Project structure
+
+```
+src/
+  api/         Supabase calls (endpoints.ts), helpers (api.ts), query key factory (queryKeys.ts)
+  constants/   static and mock data (created when first needed)
+  components/  shared UI
+  hooks/       custom hooks (useGet, usePost, usePut, usePatch, useDelete, ...)
+  lib/         supabase client, queryClient, error handling
+  pages/       one component per route
+  routes/      router and lazy-loaded pages
+  types/       shared TypeScript types
+```
+
+Unknown routes redirect to `/`.
+
+## Conventions
+
+Code conventions (data fetching, error handling, styling, import order and more) are in [CLAUDE.md](./CLAUDE.md).
