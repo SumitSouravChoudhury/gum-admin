@@ -34,7 +34,7 @@ Before saying a task is done, run `npm run typecheck`, `npm run lint` and `npm r
 - Use the documented replacement. Known examples here: `queryClient.query(options).catch(noop)` instead of `queryClient.prefetchQuery`; `.overrideTypes<T>()` instead of Supabase `.returns<T>()`; `react-router` instead of `react-router-dom`.
 - Don't install a package that npm reports as deprecated, and don't keep one that becomes deprecated; pick the maintained alternative (and ask first, per the dependency rule).
 - When touching a file, fix deprecated usage you notice in the lines you change. Mention other occurrences instead of silently rewriting unrelated code.
-- If a deprecated API is truly unavoidable (no replacement exists), add a comment saying why and what replaces it later, and tell the user.
+- If a deprecated API is truly unavoidable (no replacement exists), tell the user why and what replaces it later (no code comment).
 
 ## Folder structure
 
@@ -43,7 +43,7 @@ src/
   api/         api.ts (unwrap, unwrapPage, withSignal, escapeLike), endpoints.ts (all Supabase
                calls), queryKeys.ts (query key factory)
   constants/   static data, created when first needed; import files directly, no barrel
-  components/  shared UI (Layout, ProtectedRoute, ErrorFallback, PageLoader)
+  components/  shared UI (Layout, ProtectedRoute, PageLoader)
   hooks/       custom hooks (useGet, usePost, usePut, usePatch, useDelete, useDebounce, useSession)
   lib/         setup and utilities (supabase client, queryClient, handleError)
   pages/       one component per route
@@ -76,7 +76,7 @@ src/
 - Global errors are handled in `src/lib/handleError.ts` through `QueryCache` / `MutationCache` `onError`. Don't add `try/catch` around queries just to log.
 - A 401 / `PGRST301` signs the user out and redirects to `/login`. Don't reimplement that per screen.
 - If a screen handles its own error (form validation, inline "not found"), pass `meta: { silent: true }` so the global handler skips it.
-- To show a query error in the error boundary, use `throwOnError: true`. Render crashes are caught by the `ErrorBoundary` in `main.tsx`.
+- There is no error boundary and no not-found screen; unknown routes redirect to `/`.
 - Always render loading and error states for data-driven UI (`isPending`, `error`). Never leave a blank screen.
 - Never swallow errors with an empty `catch`.
 
@@ -90,7 +90,7 @@ src/
 
 ## React
 
-- Function components and hooks only. No class components (the error boundary is from `react-error-boundary`).
+- Function components and hooks only. No class components.
 - Follow the rules of hooks. Include every dependency in effect dependency arrays and clean up subscriptions and timers.
 - Don't use `useEffect` to derive state or to fetch data. Derive during render, or use TanStack Query.
 - Use stable, unique `key`s (ids), never array indexes for dynamic lists.
@@ -111,7 +111,14 @@ src/
 
 ## Imports
 
-- Order imports in three groups, in this order: (1) external packages, (2) parent imports (`../`), (3) sibling imports (`./`). Side-effect and CSS imports (`import './index.css'`) go after packages. Within a group, sort alphabetically by module path.
+- Order imports in these groups, in this order, with a blank line between groups:
+  1. React and core libraries (`react`, `react-dom`, `react-router`)
+  2. Third-party libraries (`@tanstack/react-query`, `@supabase/supabase-js`)
+  3. Relative imports: components, hooks, utils/api (parent `../` before sibling `./`)
+  4. Constants, types, config (`../constants/...`, `../types`)
+  5. Assets (images, svgs)
+  6. Styles last (`import './index.css'`)
+- Within a group, sort alphabetically by module path. There is no alias group: this project has no path alias yet (see below).
 - Use relative imports only; there is no path alias yet. Don't add one without asking.
 - Omit file extensions on relative imports (`'./App'`, not `'./App.tsx'`). Only non-code files keep theirs (`'./index.css'`).
 - Type-only imports use `import type { Item } from '../types'`. When mixing values and types from one module, use inline `type`: `import { useQuery, type QueryKey } from '@tanstack/react-query'`.
@@ -147,7 +154,7 @@ src/
 - Named exports for hooks, utilities and API functions. Default export for page and component files (the existing convention).
 - Relative imports (there is no path alias yet).
 - No `console.log` left in code. `console.error` is allowed only in `handleError`.
-- Comments explain WHY, not what. Don't leave commented-out code or TODOs without a reason.
+- No comments in code. Don't leave commented-out code or TODOs. Only the `/// <reference>` directive in `vite-env.d.ts` stays.
 - Don't add a dependency when the platform or an existing dependency already does the job. Ask before adding libraries.
 
 ## Git

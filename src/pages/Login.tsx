@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
+
 import { signIn } from '../api/endpoints'
 import { usePost } from '../hooks/usePost'
 import { useSession } from '../hooks/useSession'
@@ -11,7 +12,6 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
-  // Handled on this screen, so skip the global handler
   const login = usePost(signIn, {
     meta: { silent: true },
     onSuccess: () => navigate('/', { replace: true }),

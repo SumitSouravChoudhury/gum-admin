@@ -1,5 +1,7 @@
-import type { Session } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
+
+import type { Session } from '@supabase/supabase-js'
+
 import { supabase } from '../lib/supabase'
 
 export function useSession() {

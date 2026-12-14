@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { Link, Outlet } from 'react-router'
+
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import PageLoader from './PageLoader'
 
