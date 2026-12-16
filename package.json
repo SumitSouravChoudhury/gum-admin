@@ -14,6 +14,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@sentry/react": "^11.27.0",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.7",
     "react": "^19.3.1",
@@ -21,6 +22,7 @@
     "react-router": "^8.5.4"
   },
   "devDependencies": {
+    "@sentry/vite-plugin": "^11.27.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query-devtools": "^5.108.7",
     "@types/react": "^19.3.3",

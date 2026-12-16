@@ -45,7 +45,7 @@ src/
   constants/   static data, created when first needed; import files directly, no barrel
   components/  shared UI (Layout, ProtectedRoute, PageLoader)
   hooks/       custom hooks (useGet, usePost, usePut, usePatch, useDelete, useDebounce, useSession)
-  lib/         setup and utilities (supabase client, queryClient, handleError)
+  lib/         setup and utilities (supabase client, queryClient, handleError, sentry)
   pages/       one component per route
   routes/      index.tsx (router), lazyPages.ts (React.lazy page chunks)
   types/       shared TypeScript types (index.ts barrel)
@@ -73,7 +73,8 @@ src/
 
 ## Error handling
 
-- Global errors are handled in `src/lib/handleError.ts` through `QueryCache` / `MutationCache` `onError`. Don't add `try/catch` around queries just to log.
+- Global errors are handled in `src/lib/handleError.ts` through `QueryCache` / `MutationCache` `onError`; it reports them to Sentry. Don't add `try/catch` around queries just to log.
+- Sentry is set up in `src/lib/sentry.ts` (`initSentry`, called first in `main.tsx`). It only runs in production builds when `VITE_SENTRY_DSN` is set. The router is created with `createSentryBrowserRouter`, not `createBrowserRouter`. React 19 root error hooks use `reactErrorHandler`. Source maps are built `hidden` and uploaded by `@sentry/vite-plugin` only when `SENTRY_AUTH_TOKEN` is set (then deleted from `dist`). Env vars: `VITE_SENTRY_DSN`, `VITE_SENTRY_ENVIRONMENT`, `VITE_SENTRY_RELEASE`, and build-time `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`.
 - A 401 / `PGRST301` signs the user out and redirects to `/login`. Don't reimplement that per screen.
 - If a screen handles its own error (form validation, inline "not found"), pass `meta: { silent: true }` so the global handler skips it.
 - There is no error boundary and no not-found screen; unknown routes redirect to `/`.
@@ -143,7 +144,7 @@ src/
 - Set `staleTime` per query for data that rarely changes (dropdown options, settings). Leave live tables at the default.
 - Use targeted `invalidateQueries` (by `queryKeys`) after mutations, not a blanket invalidate. Use optimistic updates for quick actions like toggles and deletes.
 - Virtualize lists that render hundreds of rows (`@tanstack/react-virtual`; ask before adding it).
-- No chunk may exceed 500 kB. Vendor libraries are split into their own chunks in `vite.config.ts` (`build.rolldownOptions.output.codeSplitting.groups`: react, router, supabase, query). When you add a large dependency, add a group for it there. Never silence the warning by raising `chunkSizeWarningLimit`.
+- No chunk may exceed 500 kB. Vendor libraries are split into their own chunks in `vite.config.ts` (`build.rolldownOptions.output.codeSplitting.groups`: react, router, supabase, sentry, query). When you add a large dependency, add a group for it there. Never silence the warning by raising `chunkSizeWarningLimit`.
 - Don't add `useMemo` / `useCallback` without a measured reason. Check the bundle size impact before adding a dependency.
 - The only allowed `useEffect` for data is prefetching; everything else uses TanStack Query.
 

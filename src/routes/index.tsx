@@ -1,12 +1,13 @@
 import { Suspense } from 'react'
-import { createBrowserRouter, Navigate } from 'react-router'
+import { Navigate } from 'react-router'
 
 import Layout from '../components/Layout'
 import PageLoader from '../components/PageLoader'
 import ProtectedRoute from '../components/ProtectedRoute'
+import { createSentryBrowserRouter } from '../lib/sentry'
 import { Home, Login } from './lazyPages'
 
-export const router = createBrowserRouter([
+export const router = createSentryBrowserRouter([
   {
     path: '/login',
     element: (

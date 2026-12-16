@@ -1,3 +1,5 @@
+import { captureException } from '@sentry/react'
+
 import { supabase } from './supabase'
 
 import type { ApiError } from '../types'
@@ -23,5 +25,6 @@ export function handleError(error: ApiError, query?: WithMeta) {
 
   if (query?.meta?.silent) return
 
+  captureException(error)
   console.error(error)
 }
